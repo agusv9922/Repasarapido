@@ -21,22 +21,24 @@ MATERIAL:
 ${recorte}`;
 
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const modelo = 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+
+    const r = await fetch(url, {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
-      },
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-5',
-        max_tokens: 4000,
-        messages: [{ role: 'user', content: prompt }]
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
       })
     });
 
     const data = await r.json();
-    const salida = data.content[0].text;
+    if (!r.ok) {
+      return res.status(500).json({ error: 'Google respondió con un error, puede ser el límite diario' });
+    }
+
+    const salida = data.candidates[0].content.parts[0].text;
     const json = salida.slice(salida.indexOf('['), salida.lastIndexOf(']') + 1);
     res.status(200).json(JSON.parse(json));
   } catch (e) {
