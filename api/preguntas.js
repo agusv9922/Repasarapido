@@ -21,7 +21,7 @@ MATERIAL:
 ${recorte}`;
 
   try {
-    const modelo = 'gemini-2.5-flash';
+    const modelo = 'gemini-flash-lite-latest';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${process.env.GEMINI_API_KEY}`;
 
     const r = await fetch(url, {
