@@ -8,6 +8,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'El texto es muy corto' });
   }
 
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(500).json({ error: 'Falta la variable GEMINI_API_KEY en Vercel' });
+  }
+
   const recorte = texto.slice(0, 30000);
 
   const prompt = `Sos un tutor que prepara repasos rápidos para un examen.
@@ -22,11 +26,14 @@ ${recorte}`;
 
   try {
     const modelo = 'gemini-flash-lite-latest';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
 
     const r = await fetch(url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        'x-goog-api-key': process.env.GEMINI_API_KEY
+      },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { responseMimeType: 'application/json' }
@@ -34,14 +41,16 @@ ${recorte}`;
     });
 
     const data = await r.json();
+
     if (!r.ok) {
-      return res.status(500).json({ error: 'Google respondió con un error, puede ser el límite diario' });
+      const detalle = data && data.error && data.error.message ? data.error.message : 'sin detalle';
+      return res.status(500).json({ error: 'Google dijo (' + r.status + '): ' + detalle });
     }
 
     const salida = data.candidates[0].content.parts[0].text;
     const json = salida.slice(salida.indexOf('['), salida.lastIndexOf(']') + 1);
     res.status(200).json(JSON.parse(json));
   } catch (e) {
-    res.status(500).json({ error: 'No se pudieron generar las preguntas' });
+    res.status(500).json({ error: 'Falló el servidor: ' + e.message });
   }
 }
