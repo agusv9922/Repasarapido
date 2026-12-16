@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repaso rápido</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#f4f6fb; margin:0; padding:20px; }
+  .caja { max-width:640px; margin:0 auto; background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 16px rgba(0,0,0,.08); }
+  h1 { margin-top:0; }
+  button { font-size:16px; padding:12px 16px; border:0; border-radius:10px; cursor:pointer; background:#4f46e5; color:#fff; }
+  .op { display:block; width:100%; text-align:left; margin:8px 0; background:#eef0ff; color:#222; }
+  .bien { background:#bbf7d0 !important; }
+  .mal { background:#fecaca !important; }
+  .info { display:flex; justify-content:space-between; font-weight:600; margin-bottom:12px; }
+  #explica { margin-top:12px; color:#444; }
+</style>
+</head>
+<body>
+<div class="caja">
+  <h1>Repaso rápido</h1>
+  <div id="inicio">
+    <p>Subí tu PDF y practicá con preguntas cortas.</p>
+    <input type="file" id="archivo" accept="application/pdf">
+    <p id="estado"></p>
+  </div>
+  <div id="juego" style="display:none">
+    <div class="info"><span id="puntos"></span><span id="racha"></span></div>
+    <h3 id="pregunta"></h3>
+    <div id="opciones"></div>
+    <div id="explica"></div>
+    <button id="siguiente" style="display:none;margin-top:12px">Siguiente</button>
+  </div>
+</div>
+
+<script type="module">
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';
+
+let cola = [], actual = null, puntos = 0, racha = 0;
+const $ = id => document.getElementById(id);
+
+$('archivo').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('estado').textContent = 'Leyendo el PDF...';
+  const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+  let texto = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const pag = await pdf.getPage(i);
+    const c = await pag.getTextContent();
+    texto += c.items.map(x => x.str).join(' ') + '\n';
+  }
+  $('estado').textContent = 'Armando las preguntas, un momento...';
+  const r = await fetch('/api/preguntas', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ texto })
+  });
+  const preguntas = await r.json();
+  if (preguntas.error) { $('estado').textContent = preguntas.error; return; }
+  cola = preguntas;
+  $('inicio').style.display = 'none';
+  $('juego').style.display = 'block';
+  siguiente();
+});
+
+function siguiente() {
+  if (cola.length === 0) {
+    $('pregunta').textContent = '¡Terminaste! Puntos: ' + puntos;
+    $('opciones').innerHTML = '';
+    $('explica').textContent = '';
+    $('siguiente').style.display = 'none';
+    return;
+  }
+  actual = cola.shift();
+  $('pregunta').textContent = actual.pregunta;
+  $('explica').textContent = '';
+  $('siguiente').style.display = 'none';
+  $('puntos').textContent = 'Puntos: ' + puntos;
+  $('racha').textContent = 'Racha: ' + racha;
+  $('opciones').innerHTML = '';
+  actual.opciones.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'op';
+    b.textContent = t;
+    b.onclick = () => responder(i, b);
+    $('opciones').appendChild(b);
+  });
+}
+
+function responder(i, boton) {
+  const botones = [...document.querySelectorAll('.op')];
+  botones.forEach(b => b.disabled = true);
+  botones[actual.correcta].classList.add('bien');
+  if (i === actual.correcta) {
+    puntos += 10 + racha;
+    racha++;
+  } else {
+    boton.classList.add('mal');
+    racha = 0;
+    cola.push(actual);
+  }
+  $('puntos').textContent = 'Puntos: ' + puntos;
+  $('racha').textContent = 'Racha: ' + racha;
+  $('explica').textContent = actual.explicacion;
+  $('siguiente').style.display = 'inline-block';
+}
+
+$('siguiente').onclick = siguiente;
+</script>
+</body>
+</html>
