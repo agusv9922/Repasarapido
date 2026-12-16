@@ -5,39 +5,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repaso rápido</title>
 <style>
-  body { font-family: system-ui, sans-serif; background:#f4f6fb; margin:0; padding:20px; }
-  .caja { max-width:640px; margin:0 auto; background:#fff; border-radius:16px; padding:24px; box-shadow:0 4px 16px rgba(0,0,0,.08); }
-  h1 { margin-top:0; }
-  button { font-size:16px; padding:12px 16px; border:0; border-radius:10px; cursor:pointer; background:#4f46e5; color:#fff; }
-  .op { display:block; width:100%; text-align:left; margin:8px 0; background:#eef0ff; color:#222; }
-  .bien { background:#bbf7d0 !important; }
-  .mal { background:#fecaca !important; }
-  .info { display:flex; justify-content:space-between; font-weight:600; margin-bottom:12px; }
-  #explica { margin-top:12px; color:#444; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; margin:0; background:#f6f6f7; color:#1a1a1a; }
+
+  header { background:#0b3d2e; color:#fff; padding:14px 24px; display:flex; align-items:center; gap:10px; }
+  header .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#95bf47,#5e8e3e); display:grid; place-items:center; font-weight:800; }
+  header strong { font-size:18px; letter-spacing:.3px; }
+
+  .hero { background:linear-gradient(160deg,#0b3d2e 0%,#12664a 60%,#95bf47 140%); color:#fff; text-align:center; padding:56px 20px 90px; }
+  .hero h1 { font-size:clamp(28px,5vw,46px); margin:0 0 12px; line-height:1.1; }
+  .hero p { font-size:18px; opacity:.92; max-width:520px; margin:0 auto; }
+
+  .caja { max-width:680px; margin:-60px auto 40px; background:#fff; border-radius:20px; padding:28px; box-shadow:0 10px 40px rgba(0,0,0,.12); }
+
+  .subir { border:2px dashed #95bf47; border-radius:16px; padding:36px 16px; text-align:center; background:#f4faea; transition:.2s; }
+  .subir:hover { background:#eaf5d6; transform:translateY(-2px); }
+  .subir .icono { font-size:42px; }
+  .subir label { display:inline-block; margin-top:14px; background:#008060; color:#fff; padding:14px 26px; border-radius:12px; font-weight:700; cursor:pointer; font-size:16px; transition:.2s; }
+  .subir label:hover { background:#006e52; transform:scale(1.03); }
+  input[type=file] { display:none; }
+  #estado { margin-top:14px; font-weight:600; color:#008060; min-height:22px; }
+
+  .pasos { display:flex; gap:12px; margin-top:22px; flex-wrap:wrap; }
+  .paso { flex:1; min-width:150px; background:#f6f6f7; border-radius:14px; padding:14px; font-size:14px; }
+  .paso b { display:block; color:#008060; margin-bottom:4px; }
+
+  .info { display:flex; justify-content:space-between; gap:10px; margin-bottom:18px; }
+  .chip { background:#eaf5d6; color:#0b3d2e; padding:8px 16px; border-radius:999px; font-weight:700; }
+  .barra { height:8px; background:#e5e5e5; border-radius:99px; overflow:hidden; margin-bottom:20px; }
+  .barra div { height:100%; width:0; background:linear-gradient(90deg,#95bf47,#008060); transition:width .4s; }
+
+  h3#pregunta { font-size:22px; line-height:1.3; margin:0 0 16px; }
+  .op { display:block; width:100%; text-align:left; margin:10px 0; padding:16px 18px; font-size:16px; border:2px solid #e3e3e3; border-radius:14px; background:#fff; color:#1a1a1a; cursor:pointer; transition:.15s; font-family:inherit; }
+  .op:hover:not(:disabled) { border-color:#008060; background:#f4faea; transform:translateX(4px); }
+  .bien { background:#d3f5dd !important; border-color:#1a9e4b !important; }
+  .mal { background:#ffd9d9 !important; border-color:#d33 !important; animation:sacudir .35s; }
+  @keyframes sacudir { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  #explica { margin-top:14px; padding:14px 16px; background:#f4faea; border-left:4px solid #95bf47; border-radius:10px; display:none; }
+  #siguiente { margin-top:16px; background:#008060; color:#fff; border:0; padding:14px 28px; font-size:16px; font-weight:700; border-radius:12px; cursor:pointer; transition:.2s; }
+  #siguiente:hover { background:#006e52; transform:scale(1.03); }
+
+  .final { text-align:center; padding:20px 0; }
+  .final .trofeo { font-size:64px; }
+  .final button { background:#008060; color:#fff; border:0; padding:14px 28px; font-size:16px; font-weight:700; border-radius:12px; cursor:pointer; margin-top:14px; }
+
+  footer { text-align:center; color:#777; font-size:13px; padding:0 0 30px; }
 </style>
 </head>
 <body>
+<header><div class="logo">R</div><strong>Repaso rápido</strong></header>
+
+<section class="hero">
+  <h1>Aprobá tu examen con repasos de minutos</h1>
+  <p>Subí tu PDF y practicá con preguntas cortas, puntos y rachas. Ideal para cuando tenés poco tiempo.</p>
+</section>
+
 <div class="caja">
-  <h1>Repaso rápido</h1>
   <div id="inicio">
-    <p>Subí tu PDF y practicá con preguntas cortas.</p>
-    <input type="file" id="archivo" accept="application/pdf">
-    <p id="estado"></p>
+    <div class="subir">
+      <div class="icono">📄</div>
+      <h2 style="margin:8px 0 0">Subí tu PDF</h2>
+      <p style="margin:6px 0 0;color:#555">Apuntes, resúmenes o el material de tu materia</p>
+      <label for="archivo">Elegir archivo</label>
+      <input type="file" id="archivo" accept="application/pdf">
+      <div id="estado"></div>
+    </div>
+    <div class="pasos">
+      <div class="paso"><b>1. Subís</b>Tu PDF de estudio</div>
+      <div class="paso"><b>2. Practicás</b>10 preguntas con corrección al instante</div>
+      <div class="paso"><b>3. Repetís</b>Las que fallaste vuelven a aparecer</div>
+    </div>
   </div>
+
   <div id="juego" style="display:none">
-    <div class="info"><span id="puntos"></span><span id="racha"></span></div>
+    <div class="info"><span class="chip" id="puntos"></span><span class="chip" id="racha"></span></div>
+    <div class="barra"><div id="progreso"></div></div>
     <h3 id="pregunta"></h3>
     <div id="opciones"></div>
     <div id="explica"></div>
-    <button id="siguiente" style="display:none;margin-top:12px">Siguiente</button>
+    <button id="siguiente" style="display:none">Siguiente →</button>
   </div>
 </div>
+
+<footer>Hecho para repasar rápido</footer>
 
 <script type="module">
 import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs';
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';
 
-let cola = [], actual = null, puntos = 0, racha = 0;
+let cola = [], actual = null, puntos = 0, racha = 0, total = 0, resueltas = 0;
 const $ = id => document.getElementById(id);
 
 $('archivo').addEventListener('change', async e => {
@@ -60,25 +117,24 @@ $('archivo').addEventListener('change', async e => {
   const preguntas = await r.json();
   if (preguntas.error) { $('estado').textContent = preguntas.error; return; }
   cola = preguntas;
+  total = preguntas.length;
   $('inicio').style.display = 'none';
   $('juego').style.display = 'block';
   siguiente();
 });
 
 function siguiente() {
+  $('progreso').style.width = (total ? (resueltas / total) * 100 : 0) + '%';
   if (cola.length === 0) {
-    $('pregunta').textContent = '¡Terminaste! Puntos: ' + puntos;
-    $('opciones').innerHTML = '';
-    $('explica').textContent = '';
-    $('siguiente').style.display = 'none';
+    $('juego').innerHTML = '<div class="final"><div class="trofeo">🏆</div><h2>¡Terminaste!</h2><p>Sacaste ' + puntos + ' puntos</p><button onclick="location.reload()">Repasar otro PDF</button></div>';
     return;
   }
   actual = cola.shift();
   $('pregunta').textContent = actual.pregunta;
-  $('explica').textContent = '';
+  $('explica').style.display = 'none';
   $('siguiente').style.display = 'none';
-  $('puntos').textContent = 'Puntos: ' + puntos;
-  $('racha').textContent = 'Racha: ' + racha;
+  $('puntos').textContent = '⭐ ' + puntos + ' puntos';
+  $('racha').textContent = '🔥 Racha ' + racha;
   $('opciones').innerHTML = '';
   actual.opciones.forEach((t, i) => {
     const b = document.createElement('button');
@@ -96,14 +152,17 @@ function responder(i, boton) {
   if (i === actual.correcta) {
     puntos += 10 + racha;
     racha++;
+    resueltas++;
   } else {
     boton.classList.add('mal');
     racha = 0;
     cola.push(actual);
   }
-  $('puntos').textContent = 'Puntos: ' + puntos;
-  $('racha').textContent = 'Racha: ' + racha;
+  $('puntos').textContent = '⭐ ' + puntos + ' puntos';
+  $('racha').textContent = '🔥 Racha ' + racha;
+  $('progreso').style.width = (resueltas / total) * 100 + '%';
   $('explica').textContent = actual.explicacion;
+  $('explica').style.display = 'block';
   $('siguiente').style.display = 'inline-block';
 }
 
